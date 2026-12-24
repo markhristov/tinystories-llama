@@ -32,14 +32,12 @@ The notebook automatically detects your assigned GPU and configures precision, b
 
 1. Click the **Open in Colab** badge above.
 2. Select **Runtime → Change runtime type → A100 GPU** (or **L4 GPU** / **T4 GPU**).
-3. Click **Runtime → Run all** and approve the Google Drive mount prompt.
+3. Click **Runtime → Run all** — no Google Drive permissions required.
 
-All artifacts—tokenizer, pre-tokenized `uint16` memmap binaries (`train.bin`, `val.bin`), `latest_checkpoint.pt`, `best_checkpoint.pt`, `training_curves.png`, and `generated_samples.txt`—are saved automatically to `MyDrive/tinystories_llama_run1/` so disconnects never wipe your progress.
-
-The final cell has `AUTO_DISCONNECT = True` enabled by default, which flushes Drive writes and calls `runtime.unassign()` as soon as training, plotting, and sampling complete so you don't burn idle compute units (set `AUTO_DISCONNECT = False` if you want to keep the session open for interactive prompting).
+Everything runs on Colab's fast local SSD (`/content/tinystories_llama_run1/`). When training finishes, the final cell packages `best_model_weights.pt`, `tokenizer.json`, `training_curves.png`, and `generated_samples.txt` into `tinystories_llama_artifacts.zip`, downloads it directly to your computer, waits 90 seconds for the download to finish, and calls `runtime.unassign()` (`AUTO_DISCONNECT = True`) so you don't burn idle compute units. Set `AUTO_DISCONNECT = False` if you want to keep the session open for interactive prompting.
 
 ## Key Engineering Details
 
 - **No black-box wrappers:** every module (`RMSNorm`, `RoPE`, `GQA`, `SwiGLU`, `TinyLlama`, weight initialization, cosine LR schedule, sampling) is written directly in PyTorch.
 - **FP16 & `torch.compile` friendly:** real-valued RoPE avoids `view_as_complex`, and checkpoint helpers always unwrap `model._orig_mod` before saving or loading.
-- **Fast data pipeline:** one-time `uint16` pre-tokenization cached to Google Drive and copied to Colab's local SSD for fast `np.memmap` reads with `pin_memory()` and `non_blocking=True`.
+- **Fast data pipeline:** one-time `uint16` pre-tokenization on Colab's local SSD for fast `np.memmap` reads with `pin_memory()` and `non_blocking=True`.
