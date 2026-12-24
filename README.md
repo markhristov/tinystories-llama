@@ -34,7 +34,9 @@ The notebook automatically detects your assigned GPU and configures precision, b
 2. Select **Runtime → Change runtime type → A100 GPU** (or **L4 GPU** / **T4 GPU**).
 3. Click **Runtime → Run all** and approve the Google Drive mount prompt.
 
-All artifacts—tokenizer, pre-tokenized `uint16` memmap binaries (`train.bin`, `val.bin`), `latest_checkpoint.pt`, `best_checkpoint.pt`, and `training_curves.png`—are saved automatically to `MyDrive/tinystories_llama_run1/` so disconnects never wipe your progress.
+All artifacts—tokenizer, pre-tokenized `uint16` memmap binaries (`train.bin`, `val.bin`), `latest_checkpoint.pt`, `best_checkpoint.pt`, `training_curves.png`, and `generated_samples.txt`—are saved automatically to `MyDrive/tinystories_llama_run1/` so disconnects never wipe your progress.
+
+The final cell has `AUTO_DISCONNECT = True` enabled by default, which flushes Drive writes and calls `runtime.unassign()` as soon as training, plotting, and sampling complete so you don't burn idle compute units (set `AUTO_DISCONNECT = False` if you want to keep the session open for interactive prompting).
 
 ## Key Engineering Details
 
