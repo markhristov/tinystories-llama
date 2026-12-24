@@ -7,6 +7,7 @@ Usage (one-time login, then run):
 
 from __future__ import annotations
 
+import argparse
 import os
 from pathlib import Path
 
@@ -34,8 +35,8 @@ datasets:
 
 A **25.7M-parameter Llama-style causal language model** built and pre-trained completely from scratch in pure PyTorch (no Hugging Face `transformers` wrapper) on [`roneneldan/TinyStories`](https://huggingface.co/datasets/roneneldan/TinyStories).
 
-- **Live Demo Space:** [markhristov/tinystories-llama-demo](https://huggingface.co/spaces/markhristov/tinystories-llama-demo)
 - **GitHub Repository & Colab Notebook:** [markhristov/tinystories-llama](https://github.com/markhristov/tinystories-llama)
+- **Open Training Notebook in Colab:** [TinyStories_Llama_From_Scratch.ipynb](https://colab.research.google.com/github/markhristov/tinystories-llama/blob/main/TinyStories_Llama_From_Scratch.ipynb)
 
 ## Architecture
 
@@ -100,6 +101,14 @@ Interactive story generator powered by [`markhristov/tinystories-llama-25m`](htt
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Push TinyStories Llama code and model card to Hugging Face Hub")
+    parser.add_argument(
+        "--deploy-space",
+        action="store_true",
+        help="Also deploy a Gradio Space (requires Hugging Face PRO for cpu-basic Gradio Spaces)",
+    )
+    args = parser.parse_args()
+
     token = get_token()
     if not token:
         raise SystemExit(
@@ -111,17 +120,23 @@ def main():
     user = api.whoami()["name"]
     print(f"Authenticated as Hugging Face user: {user}")
 
-    # 1. Upgrade the model repo with modular inference code + polished model card
-    print(f"\n[1/2] Updating model repository: {MODEL_REPO_ID}")
+    # 1. Upgrade the model repo with modular inference code, Gradio app, notebook, and polished model card
+    print(f"\nUpdating model repository: {MODEL_REPO_ID}")
     api.create_repo(repo_id=MODEL_REPO_ID, repo_type="model", exist_ok=True)
     api.upload_file(
         path_or_fileobj=MODEL_CARD.encode("utf-8"),
         path_in_repo="README.md",
         repo_id=MODEL_REPO_ID,
         repo_type="model",
-        commit_message="Polish model card with A100 vs L4 benchmark, Space link, and usage",
+        commit_message="Polish model card with A100 vs L4 benchmark, Colab link, and usage",
     )
-    for fname in ["model.py", "generate.py", "TinyStories_Llama_From_Scratch.ipynb"]:
+    for fname in [
+        "model.py",
+        "generate.py",
+        "app.py",
+        "requirements.txt",
+        "TinyStories_Llama_From_Scratch.ipynb",
+    ]:
         fpath = ROOT / fname
         if fpath.exists():
             api.upload_file(
@@ -134,32 +149,34 @@ def main():
             print(f"  Uploaded {fname}")
     print(f"  Model repo live: https://huggingface.co/{MODEL_REPO_ID}")
 
-    # 2. Deploy a full-fledged Gradio Space for live CV/portfolio demos
-    print(f"\n[2/2] Deploying Gradio Space: {SPACE_REPO_ID}")
-    api.create_repo(
-        repo_id=SPACE_REPO_ID,
-        repo_type="space",
-        space_sdk="gradio",
-        exist_ok=True,
-    )
-    api.upload_file(
-        path_or_fileobj=SPACE_README.encode("utf-8"),
-        path_in_repo="README.md",
-        repo_id=SPACE_REPO_ID,
-        repo_type="space",
-        commit_message="Configure Gradio Space metadata",
-    )
-    for fname in ["app.py", "model.py", "generate.py", "requirements.txt"]:
-        fpath = ROOT / fname
-        api.upload_file(
-            path_or_fileobj=str(fpath),
-            path_in_repo=fname,
+    # 2. Optional Gradio Space deployment (requires HF PRO for Gradio SDK)
+    if args.deploy_space:
+        print(f"\nDeploying Gradio Space: {SPACE_REPO_ID}")
+        api.create_repo(
             repo_id=SPACE_REPO_ID,
             repo_type="space",
-            commit_message=f"Upload {fname} for Gradio Space",
+            space_sdk="gradio",
+            exist_ok=True,
         )
-        print(f"  Uploaded {fname}")
-    print(f"  Gradio Space live: https://huggingface.co/spaces/{SPACE_REPO_ID}")
+        api.upload_file(
+            path_or_fileobj=SPACE_README.encode("utf-8"),
+            path_in_repo="README.md",
+            repo_id=SPACE_REPO_ID,
+            repo_type="space",
+            commit_message="Configure Gradio Space metadata",
+        )
+        for fname in ["app.py", "model.py", "generate.py", "requirements.txt"]:
+            fpath = ROOT / fname
+            if fpath.exists():
+                api.upload_file(
+                    path_or_fileobj=str(fpath),
+                    path_in_repo=fname,
+                    repo_id=SPACE_REPO_ID,
+                    repo_type="space",
+                    commit_message=f"Upload {fname} for Gradio Space",
+                )
+                print(f"  Uploaded {fname}")
+        print(f"  Gradio Space live: https://huggingface.co/spaces/{SPACE_REPO_ID}")
 
 
 if __name__ == "__main__":
