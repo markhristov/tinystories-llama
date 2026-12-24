@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from huggingface_hub import HfApi
+from huggingface_hub import HfApi, get_token
 
 MODEL_REPO_ID = os.environ.get("HF_MODEL_REPO", "markhristov/tinystories-llama-25m")
 SPACE_REPO_ID = os.environ.get("HF_SPACE_REPO", "markhristov/tinystories-llama-demo")
@@ -100,12 +100,13 @@ Interactive story generator powered by [`markhristov/tinystories-llama-25m`](htt
 
 
 def main():
-    api = HfApi()
-    if not api.token:
+    token = get_token()
+    if not token:
         raise SystemExit(
             "Not logged in to Hugging Face locally.\n"
             "Run `hf auth login` (or set HF_TOKEN) with a Write token, then re-run `python push_to_hf.py`."
         )
+    api = HfApi(token=token)
 
     user = api.whoami()["name"]
     print(f"Authenticated as Hugging Face user: {user}")
