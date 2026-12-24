@@ -48,9 +48,9 @@ The notebook automatically detects your assigned GPU and configures precision, b
 
 | GPU | Precision | Effective Batch | Steps | Tokens | Est. Runtime |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **A100 (40GB/80GB)** | BF16 | 128 × 512 = 65,536 | 8,000 | ~524M | ~16–20 min |
-| **L4 (24GB)** | BF16 | 128 × 512 = 65,536 | 6,000 | ~393M | ~65–85 min |
-| **T4 (16GB)** | FP16 + GradScaler | 128 × 512 = 65,536 | 3,000 | ~196M | ~110–140 min |
+| **A100 (40GB/80GB)** | BF16 | 128 × 512 = 65,536 | 8,000 | ≈524M | ≈16–20 min |
+| **L4 (24GB)** | BF16 | 128 × 512 = 65,536 | 6,000 | ≈393M | ≈65–85 min |
+| **T4 (16GB)** | FP16 + GradScaler | 128 × 512 = 65,536 | 3,000 | ≈196M | ≈110–140 min |
 
 ## Quickstart (Zero Google Drive Permissions + Hugging Face Hub Export)
 
@@ -58,7 +58,7 @@ The notebook automatically detects your assigned GPU and configures precision, b
 2. Click the **Open in Colab** badge above and select **Runtime → Change runtime type → A100 GPU**.
 3. Click **Runtime → Run all**.
 
-Everything runs on Colab's local SSD (`/content/tinystories_llama_run1/`) with no Google Drive permissions required. At the end, Section 9 uploads compact `bfloat16` weights (`best_model_weights.pt`, ~51 MB), `tokenizer.json`, `config.json`, `training_curves.png`, `generated_samples.txt`, and an auto-generated model card to Hugging Face Hub in ~2 seconds, then calls `runtime.unassign()` (`AUTO_DISCONNECT = True`) to stop burning compute units. If the Hub upload fails (e.g., missing token), auto-disconnect is automatically skipped so your trained weights are preserved.
+Everything runs on Colab's local SSD (`/content/tinystories_llama_run1/`) with no Google Drive permissions required. At the end, Section 9 uploads compact `bfloat16` weights (`best_model_weights.pt`, ≈51 MB), `tokenizer.json`, `config.json`, `training_curves.png`, `generated_samples.txt`, and an auto-generated model card to Hugging Face Hub in ≈2 seconds, then calls `runtime.unassign()` (`AUTO_DISCONNECT = True`) to stop burning compute units. If the Hub upload fails (e.g., missing token), auto-disconnect is automatically skipped so your trained weights are preserved.
 
 ## Key Engineering Details
 
